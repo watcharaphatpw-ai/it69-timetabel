@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSc.IT 2/2569 — ระบบจัด &amp; ดูตารางเรียน (Class A / B &amp; Section Explorer)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --orange: #ff5e00;
+      --orange-bright: #ff7724;
+      --orange-deep: #d94a00;
+      --orange-soft: rgba(255, 94, 0, 0.11);
+      --orange-border: rgba(255, 94, 0, 0.35);
+
+      --black: #0b0b0e;
+      --obsidian: #141419;
+      --charcoal: #1e1e25;
+      --ink: #111116;
+      --muted: #646775;
+
+      --white: #ffffff;
+      --canvas: #f4f4f6;
+      --surface: #ffffff;
+      --surface-alt: #f9f9fb;
+      --border: #e3e4ea;
+      --border-strong: #141419;
+
+      --shadow-sm: 0 2px 8px rgba(11, 11, 14, 0.06);
+      --shadow-md: 0 12px 32px rgba(11, 11, 14, 0.10);
+      --shadow-orange: 0 8px 24px rgba(255, 94, 0, 0.25);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-board {
+      --canvas: #09090c;
+      --surface: #121217;
+      --surface-alt: #18181f;
+      --ink: #f5f5f7;
+      --muted: #9a9da9;
+      --border: #262630;
+      --border-strong: #ff5e00;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ===== TOP HERO / COMMAND HEADER (BLACK + WHITE + ORANGE) ===== */
+    .hero {
+      background:
+        radial-gradient(900px 320px at 92% -10%, rgba(255, 94, 0, 0.24), transparent 60%),
+        radial-gradient(550px 260px at 8% 110%, rgba(255, 94, 0, 0.14), transparent 60%),
+        linear-gradient(135deg, #09090c 0%, #14141a 55%, #0d0d11 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--orange);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-inner {
+      padding: 22px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--orange);
+      color: #0b0b0e;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+      box-shadow: var(--shadow-orange);
+      flex-shrink: 0;
+      border: 2px solid #ffffff;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange-bright);
+      background: rgba(255, 94, 0, 0.14);
+      border: 1px solid rgba(255, 94, 0, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .brand h1 span {
+      color: var(--orange);
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #b4b7c5;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-orange {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+      box-shadow: var(--shadow-orange);
+    }
+
+    .btn-orange:hover {
+      background: var(--orange-bright);
+      border-color: var(--orange-bright);
+    }
+
+    /* ===== CLASS A / B COMMAND BAR ===== */
+    .control-deck {
+      background: #111116;
+      border-bottom: 1px solid #262630;
+      color: #ffffff;
+      padding: 16px 0;
+    }
+
+    .deck-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cohort-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cohort-btn {
+      appearance: none;
+      border: 1.5px solid #2c2c38;
+      background: #191921;
+      color: #d6d8e0;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .cohort-btn:hover {
+      border-color: var(--orange);
+      color: #ffffff;
+    }
+
+    .cohort-btn.active,
+    .cohort-btn.active:hover,
+    .cohort-btn.active:focus {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(255, 94, 0, 0.35);
+    }
+
+    .cohort-btn.active-white,
+    .cohort-btn.active-white:hover,
+    .cohort-btn.active-white:focus {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0b0b0e;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+    }
+
+    .cohort-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.85;
+    }
+
+    .cohort-pill-sub {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .cohort-btn.active-white .cohort-pill-sub {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .deck-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 240px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 10px;
+      border: 1.5px solid #2b2b36;
+      background: #181820;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--orange);
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8c90a0;
+      pointer-events: none;
+    }
+
+    .select-dark {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #2b2b36;
+      background: #181820;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-dark:focus { border-color: var(--orange); }
+
+    /* ===== SECTION PICKER PANEL (MAIN REQUESTED FEATURE) ===== */
+    .main-wrap {
+      padding: 22px 0 48px;
+    }
+
+    .section-panel {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .panel-badge {
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .week-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .week-chip {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .week-chip:hover {
+      border-color: var(--orange);
+    }
+
+    .week-chip.active {
+      background: #0b0b0e;
+      border-color: #0b0b0e;
+      color: #ffffff;
+    }
+
+    body.dark-board .week-chip.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+    }
+
+    .pickers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .picker-box {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .picker-box.highlight-a {
+      border-left: 5px solid var(--orange);
+    }
+
+    .picker-box.highlight-b {
+      border-left: 5px solid #0b0b0e;
+    }
+
+    body.dark-board .picker-box.highlight-b {
+      border-left: 5px solid #ffffff;
+    }
+
+    .picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .picker-label {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .picker-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .sec-chip {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .sec-chip span.sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .sec-chip:hover {
+      border-color: var(--orange);
+      transform: translateY(-1px);
+    }
+
+    .sec-chip.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(255, 94, 0, 0.25);
+    }
+
+    .sec-chip.active span.sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .sec-chip.active-black {
+      background: #0b0b0e;
+      border-color: #0b0b0e;
+      color: #ffffff;
+    }
+
+    body.dark-board .sec-chip.active-black {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0b0b0e;
+    }
+
+    body.dark-board .sec-chip.active-black span.sub {
+      color: #444755;
+    }
+
+    .sec-chip.active-black span.sub {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .course-filter-row {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .course-pill {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .course-pill.on {
+      border-color: #0b0b0e;
+      background: #0b0b0e;
+      color: #ffffff;
+    }
+
+    body.dark-board .course-pill.on {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .course-pill.off {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    /* ===== STATS + VIEW BAR ===== */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stats-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--orange);
+      line-height: 1;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .view-switch {
+      display: inline-flex;
+      background: #0b0b0e;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+    }
+
+    .view-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #b7bac7;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .view-btn.active {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    /* ===== HORIZONTAL TIMETABLE GRID (LIKE PDF + INTERACTIVE) ===== */
+    .board-card {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    .board-header {
+      background: #0b0b0e;
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px solid var(--orange);
+    }
+
+    .board-header-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .board-header-title .tag-a {
+      background: var(--orange);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .board-header-title .tag-b {
+      background: #ffffff;
+      color: #0b0b0e;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: #d3d5df;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .grid-scroll {
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    .tt-grid {
+      min-width: 1060px;
+      width: 100%;
+    }
+
+    .tt-time-header {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      background: var(--surface-alt);
+      border-bottom: 2px solid var(--border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .tt-corner {
+      padding: 11px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-right: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b0b0e;
+      color: #ffffff;
+    }
+
+    .tt-slots {
+      position: relative;
+      height: 44px;
+      display: flex;
+    }
+
+    .tt-slot-tick {
+      flex: 1;
+      border-right: 1px dashed var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tt-slot-tick:nth-child(odd) {
+      color: var(--ink);
+    }
+
+    .tt-day-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .tt-day-row:last-child {
+      border-bottom: none;
+    }
+
+    .tt-day-cell {
+      padding: 12px 10px;
+      border-right: 2px solid var(--border-strong);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .tt-day-th {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .tt-day-en {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--orange);
+      background: var(--orange-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tt-lanes-wrap {
+      position: relative;
+      background-image: linear-gradient(to right, var(--border) 1px, transparent 1px);
+    }
+
+    .tt-lane {
+      position: relative;
+      height: 92px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .tt-lane:last-child {
+      border-bottom: none;
+    }
+
+    .tt-lane.empty-day {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tt-bg-lines {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+    }
+
+    .tt-bg-col {
+      flex: 1;
+      border-right: 1px dashed var(--border);
+    }
+
+    .tt-bg-col:nth-child(even) {
+      background: rgba(128, 128, 140, 0.025);
+    }
+
+    /* ===== CLASS BLOCK CARDS ===== */
+    .class-block {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      border-radius: 10px;
+      padding: 7px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, z-index 0s;
+      border: 1.5px solid #141419;
+      background: #ffffff;
+      color: #111116;
+      box-shadow: 0 3px 10px rgba(11, 11, 14, 0.08);
+    }
+
+    body.dark-board .class-block {
+      background: #1b1b23;
+      color: #f5f5f7;
+      border-color: #343442;
+    }
+
+    .class-block:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(255, 94, 0, 0.22);
+      z-index: 10;
+      border-color: var(--orange);
+    }
+
+    /* Style variants: Orange / Black / White */
+    .class-block.variant-a {
+      border-left: 5px solid var(--orange);
+      background: #ffffff;
+    }
+    body.dark-board .class-block.variant-a {
+      background: #1c1816;
+    }
+
+    .class-block.variant-b {
+      border-left: 5px solid #0b0b0e;
+      background: #141419;
+      color: #ffffff;
+      border-color: #2d2d38;
+    }
+    body.dark-board .class-block.variant-b {
+      background: #f5f5f7;
+      color: #0b0b0e;
+      border-left: 5px solid #ff5e00;
+    }
+
+    .class-block.variant-lab {
+      background: linear-gradient(135deg, #fff5ee 0%, #ffffff 100%);
+      border-color: var(--orange);
+      border-left: 5px solid var(--orange);
+    }
+    body.dark-board .class-block.variant-lab {
+      background: linear-gradient(135deg, #2b190f 0%, #17171d 100%);
+    }
+
+    .class-block.variant-shared {
+      background: #f7f7f9;
+      border: 1.5px dashed #141419;
+      border-left: 5px solid #141419;
+    }
+    body.dark-board .class-block.variant-shared {
+      background: #1c1c24;
+      border-color: #505064;
+      border-left: 5px solid #ffffff;
+    }
+
+    .class-block.variant-elective {
+      background: linear-gradient(135deg, #16161c 0%, #24242e 100%);
+      color: #ffffff;
+      border-left: 5px solid var(--orange);
+    }
+
+    .cb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cb-code-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .cb-code {
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .cb-sec-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--orange);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .class-block.variant-b .cb-sec-badge {
+      background: #ffffff;
+      color: #0b0b0e;
+    }
+    body.dark-board .class-block.variant-b .cb-sec-badge {
+      background: #0b0b0e;
+      color: #ffffff;
+    }
+
+    .cb-wk {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(128, 128, 145, 0.16);
+      white-space: nowrap;
+    }
+
+    .cb-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 2px 0;
+    }
+
+    .cb-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .cb-room {
+      font-weight: 800;
+      color: var(--orange-deep);
+    }
+
+    .class-block.variant-b .cb-room,
+    .class-block.variant-elective .cb-room,
+    body.dark-board .class-block .cb-room {
+      color: var(--orange-bright);
+    }
+    body.dark-board .class-block.variant-b .cb-room {
+      color: var(--orange-deep);
+    }
+
+    /* ===== NO-CLASS / UNSCHEDULED NOTICE ===== */
+    .unscheduled-box {
+      padding: 12px 18px;
+      background: var(--surface-alt);
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    /* ===== COURSE TABLE VIEW ===== */
+    .table-card {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: #0b0b0e;
+      color: #ffffff;
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--orange);
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:hover {
+      background: var(--orange-soft);
+    }
+
+    .tbl-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tbl-badge.a { background: var(--orange); color: #ffffff; }
+    .tbl-badge.b { background: #0b0b0e; color: #ffffff; }
+    body.dark-board .tbl-badge.b { background: #ffffff; color: #0b0b0e; }
+    .tbl-badge.shared { background: #e6e7ee; color: #141419; }
+    .tbl-badge.elective { background: rgba(255, 94, 0, 0.14); color: var(--orange-deep); border: 1px solid var(--orange-border); }
+    body.dark-board .tbl-badge.elective { color: var(--orange-bright); }
+
+    /* ===== DETAIL MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 12, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 2px solid var(--orange);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      background: #0b0b0e;
+      color: #ffffff;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 3px solid var(--orange);
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { background: var(--orange); }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .detail-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .detail-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .detail-item .val {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .week-bar {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .wb-cell {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 0;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .wb-cell.on {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0b0b0e;
+      color: #ffffff;
+      border: 1.5px solid var(--orange);
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 14px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .search-wrap { width: 100%; }
+    }
+
+    @media print {
+      .hero-actions, .control-deck, .section-panel, .view-switch, .toast {
+        display: none !important;
+      }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .board-card, .table-card { box-shadow: none !important; break-inside: avoid; }
+      .tt-grid { min-width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO HEADER -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="brand">
+          <div class="brand-mark">IT<span style="color:#fff">69</span></div>
+          <div>
+            <div class="brand-tag">KMUTT · BSc.IT Semester 2/2569</div>
+            <h1>BSc.IT <span>Timetable</span> &amp; Section Explorer</h1>
+            <p class="brand-sub">แยกดูตารางเรียน <strong>ห้อง A (ID69 A)</strong> · <strong>ห้อง B (ID69 B)</strong> พร้อมเลือก <strong>Section</strong> เฉพาะรายวิชาและช่วงสัปดาห์</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn" id="themeToggleBtn" title="สลับโหมดพื้นหลัง ขาว / ดำ">
+            <span id="themeIcon">◐</span>
+            <span id="themeLabel">โหมดตาราง: ขาว-ดำ-ส้ม</span>
+          </button>
+          <button class="btn" id="shareBtn">🔗 คัดลอกลิงก์เซคที่เลือก</button>
+          <button class="btn btn-orange" onclick="window.print()">🖨️ พิมพ์ / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRIMARY CLASS A / B & COHORT BAR -->
+  <section class="control-deck">
+    <div class="container">
+      <div class="deck-grid">
+        <div class="cohort-tabs" id="cohortTabs">
+          <button class="cohort-btn active" data-cohort="A">
+            <span class="cohort-dot"></span>
+            ห้อง A <span class="cohort-pill-sub">ID69(A)</span>
+          </button>
+          <button class="cohort-btn" data-cohort="B">
+            <span class="cohort-dot"></span>
+            ห้อง B <span class="cohort-pill-sub">ID69(B)</span>
+          </button>
+          <button class="cohort-btn" data-cohort="AB">
+            <span class="cohort-dot"></span>
+            เทียบ A &amp; B <span class="cohort-pill-sub">แยก 2 ตาราง</span>
+          </button>
+          <button class="cohort-btn" data-cohort="OTHER">
+            <span class="cohort-dot"></span>
+            ชั้นปีอื่น / ทั้งหมด <span class="cohort-pill-sub">ID66–68</span>
+          </button>
+        </div>
+
+        <div class="deck-right">
+          <select id="otherYearSelect" class="select-dark" style="display:none;">
+            <option value="ID68">ปี 2 — ID68 (Compulsory + Elective)</option>
+            <option value="ID67">ปี 3 — ID67 (Compulsory + Elective)</option>
+            <option value="ID66">ปี 4 — ID66 (Compulsory + Elective)</option>
+            <option value="2562">หลักสูตร 2562 (Retake)</option>
+            <option value="ALL">ทั้งหมดทุกชั้นปี (106 รายการ)</option>
+          </select>
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" placeholder="ค้นหารหัสวิชา, ชื่อวิชา, ห้อง, อาจารย์..." />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-wrap">
+    <div class="container">
+
+      <!-- SECTION & WEEK SELECTOR PANEL -->
+      <section class="section-panel" id="sectionPanel">
+        <div class="panel-top">
+          <div class="panel-title">
+            <span class="panel-badge">เลือกเซค &amp; สัปดาห์</span>
+            <span id="panelSubtitle">ปรับ Section ของห้อง A ได้ทันที</span>
+          </div>
+          <div class="week-strip" id="weekStrip">
+            <button class="week-chip active" data-week="ALL">ทุกสัปดาห์ (Wk 1–15)</button>
+            <button class="week-chip" data-week="1-5">Wk 1–5</button>
+            <button class="week-chip" data-week="6-10">Wk 6–10</button>
+            <button class="week-chip" data-week="11-15">Wk 11–15</button>
+            <select id="exactWeekSelect" class="select-dark" style="padding:5px 10px; font-size:12px; background:var(--surface-alt); color:var(--ink); border-color:var(--border);">
+              <option value="">เจาะจงสัปดาห์...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pickers-grid" id="pickersGrid"></div>
+        <div class="course-filter-row" id="courseFilterRow"></div>
+      </section>
+
+      <!-- SUMMARY STATS & VIEW SWITCH -->
+      <div class="status-bar">
+        <div class="stats-pills" id="statsPills"></div>
+        <div class="view-switch">
+          <button class="view-btn active" data-view="both">ตาราง + รายการ</button>
+          <button class="view-btn" data-view="grid">เฉพาะตารางเวลา</button>
+          <button class="view-btn" data-view="table">เฉพาะรายการวิชา</button>
+        </div>
+      </div>
+
+      <!-- SCHEDULE BOARDS CONTAINER -->
+      <div id="boardsContainer"></div>
+
+      <!-- COURSE DETAILS TABLE -->
+      <section class="table-card" id="tableSection">
+        <div class="board-header">
+          <div class="board-header-title">
+            <span>รายละเอียดรายวิชา</span>
+            <span class="tag-a" id="tableCountBadge">0 รายการ</span>
+          </div>
+          <div style="font-size:12px; color:#b7bac7;">คลิกที่แถวเพื่อดูรายละเอียดช่วงสัปดาห์และอาจารย์ผู้สอน</div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>กลุ่ม</th>
+                <th>วัน</th>
+                <th>เวลา</th>
+                <th>รหัสวิชา</th>
+                <th>ชื่อวิชา</th>
+                <th>Section</th>
+                <th>สัปดาห์</th>
+                <th>ห้องเรียน</th>
+                <th>อาจารย์ผู้สอน</th>
+                <th>หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="courseTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div id="mTag" style="font-size:11px; font-weight:800; color:var(--orange-bright); letter-spacing:0.06em; text-transform:uppercase; margin-bottom:4px;"></div>
+          <h2 id="mTitle" style="margin:0; font-size:19px; font-weight:800;"></h2>
+        </div>
+        <button class="modal-close" id="closeModalBtn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // VERIFIED DATASET FROM 2026-2-BScIT-Timetable-LIST-PROTECTED.xlsx
+    // & 2026-2-BScIT-ID69-Timetable - Sec A.pdf (106 rows)
+    // =========================================================================
+    const RAW_TIMETABLE = [{"no":1,"yr":"1","code":"INT131","name":"Computing Platform Principles","section":"1","week":"11–15","date":"2 TUE","start":"14:00","end":"17:00","room":"CB2308","instructor":"Olarn Rojanapornpun","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":2,"yr":"1","code":"INT131","name":"Computing Platform Principles","section":"1","week":"11–15","date":"5 FRI","start":"09:30","end":"12:30","room":"LX12/2","instructor":"Olarn Rojanapornpun","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":3,"yr":"1","code":"INT131","name":"Computing Platform Principles","section":"2","week":"11–15","date":"3 WED","start":"13:30","end":"16:30","room":"LX12/2","instructor":"Olarn Rojanapornpun","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":4,"yr":"1","code":"INT131","name":"Computing Platform Principles","section":"2","week":"11–15","date":"5 FRI","start":"13:30","end":"16:30","room":"LX12/2","instructor":"Olarn Rojanapornpun","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":5,"yr":"1","code":"INT132","name":"Linux Fundamentals and Shell Scripting","section":"1","week":"6–10","date":"1 MON","start":"09:30","end":"12:30","room":"LX11/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":6,"yr":"1","code":"INT132","name":"Linux Fundamentals and Shell Scripting","section":"1","week":"6–10","date":"5 FRI","start":"09:30","end":"12:30","room":"LX11/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":7,"yr":"1","code":"INT132","name":"Linux Fundamentals and Shell Scripting","section":"2","week":"6–10","date":"3 WED","start":"13:30","end":"16:30","room":"LX10/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":8,"yr":"1","code":"INT132","name":"Linux Fundamentals and Shell Scripting","section":"2","week":"6–10","date":"5 FRI","start":"13:30","end":"16:30","room":"LX10/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":9,"yr":"1","code":"INT133","name":"Computer Networks","section":"1","week":"1–15","date":"3 WED","start":"13:30","end":"15:30","room":"CB2312","instructor":"Siam Yamsaengsung","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":10,"yr":"1","code":"INT133","name":"Computer Networks","section":"1","week":"1–15","date":"3 WED","start":"15:30","end":"17:30","room":"LX10/1-2","instructor":"Kittiphan Puapholthep","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":11,"yr":"1","code":"INT133","name":"Computer Networks","section":"2","week":"1–15","date":"3 WED","start":"13:30","end":"15:30","room":"CB2312","instructor":"Siam Yamsaengsung","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":12,"yr":"1","code":"INT133","name":"Computer Networks","section":"2","week":"1–15","date":"4 THU","start":"10:00","end":"12:00","room":"LX10/1-2","instructor":"Kittiphan Puapholthep","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":13,"yr":"1","code":"INT133","name":"Computer Networks","section":"3","week":"1–15","date":"2 TUE","start":"13:30","end":"15:30","room":"LX12/1","instructor":"Siam Yamsaengsung","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":14,"yr":"1","code":"INT133","name":"Computer Networks","section":"3","week":"1–15","date":"2 TUE","start":"15:30","end":"17:30","room":"LX10/1-2","instructor":"Kittiphan Puapholthep","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":15,"yr":"1","code":"INT133","name":"Computer Networks","section":"4","week":"1–15","date":"2 TUE","start":"13:30","end":"15:30","room":"LX12/1","instructor":"Siam Yamsaengsung","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":16,"yr":"1","code":"INT133","name":"Computer Networks","section":"4","week":"1–15","date":"5 FRI","start":"10:00","end":"12:00","room":"LX10/1-2","instructor":"Kittiphan Puapholthep","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":17,"yr":"1","code":"INT135","name":"Basic Security","section":"1","week":"1–8","date":"2 TUE","start":"14:00","end":"16:00","room":"CB2308","instructor":"Montri Supattatham","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":18,"yr":"1","code":"INT135","name":"Basic Security","section":"2","week":"1–8","date":"3 WED","start":"10:00","end":"12:00","room":"CB2308","instructor":"Montri Supattatham","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":19,"yr":"1","code":"INT141","name":"Basic Programming","section":"1","week":"1–15","date":"3 WED","start":"09:00","end":"12:30","room":"LX11/4-5","instructor":"Umaporn Supasitthimethee","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":20,"yr":"1","code":"INT141","name":"Basic Programming","section":"2","week":"1–15","date":"2 TUE","start":"09:00","end":"12:30","room":"LX10/3-4","instructor":"Umaporn Supasitthimethee","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":21,"yr":"1","code":"INT142","name":"Software Development Tools","section":"1","week":"1–5","date":"1 MON","start":"09:30","end":"12:30","room":"LX11/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":22,"yr":"1","code":"INT142","name":"Software Development Tools","section":"1","week":"1–5","date":"5 FRI","start":"09:30","end":"12:30","room":"LX11/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":23,"yr":"1","code":"INT142","name":"Software Development Tools","section":"2","week":"1–5","date":"3 WED","start":"13:30","end":"16:30","room":"LX10/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":24,"yr":"1","code":"INT142","name":"Software Development Tools","section":"2","week":"1–5","date":"5 FRI","start":"13:30","end":"16:30","room":"LX10/4-5","instructor":"Olarn Rojanapornpun","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":25,"yr":"1","code":"INT150","name":"Web Technology","section":"1","week":"1–15","date":"2 TUE","start":"09:00","end":"13:00","room":"LX11/4-5","instructor":"Sanit Sirisawatvatana","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":26,"yr":"1","code":"INT150","name":"Web Technology","section":"2","week":"1–15","date":"1 MON","start":"09:00","end":"13:00","room":"LX10/3-4","instructor":"Sanit Sirisawatvatana","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":27,"yr":"1","code":"INT190","name":"Basic SQL","section":"1","week":"11–15","date":"5 FRI","start":"13:30","end":"17:30","room":"LX10/4-5","instructor":"Sunisa Sathapornvajana","students":"ID69(A)","type":"Compulsory","remarks":""},{"no":28,"yr":"1","code":"INT190","name":"Basic SQL","section":"2","week":"11–15","date":"4 THU","start":"08:30","end":"12:30","room":"LX11/4-5","instructor":"Sunisa Sathapornvajana","students":"ID69(B)","type":"Compulsory","remarks":""},{"no":29,"yr":"1","code":"LNG220","name":"Academic English","section":"37","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"CB1305","instructor":"","students":"ID69","type":"Compulsory","remarks":""},{"no":30,"yr":"1","code":"LNG220","name":"Academic English","section":"38","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"CB1307","instructor":"","students":"ID69","type":"Compulsory","remarks":""},{"no":31,"yr":"1","code":"LNG220","name":"Academic English","section":"39","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"CB1401","instructor":"","students":"ID69","type":"Compulsory","remarks":""},{"no":32,"yr":"1","code":"LNG220","name":"Academic English","section":"40","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"CB1402","instructor":"","students":"ID69","type":"Compulsory","remarks":""},{"no":33,"yr":"2","code":"INT102","name":"Statistics for Information Technology","section":"1","week":"1–10","date":"3 WED","start":"14:00","end":"17:00","room":"LX12/2","instructor":"Kittipong Warasup","students":"ID68","type":"Compulsory","remarks":""},{"no":34,"yr":"2","code":"INT102","name":"Statistics for Information Technology","section":"2","week":"1–10","date":"3 WED","start":"09:45","end":"12:45","room":"LX12/1","instructor":"Kittipong Warasup","students":"ID68","type":"Compulsory","remarks":""},{"no":35,"yr":"2","code":"INT111","name":"Business Information Systems","section":"1","week":"1–15","date":"3 WED","start":"09:45","end":"12:45","room":"LX12/2","instructor":"Ekapong Jungcharoensukying; Watanyoo Suksa-ngiam","students":"ID68","type":"Compulsory","remarks":""},{"no":36,"yr":"2","code":"INT111","name":"Business Information Systems","section":"2","week":"1–15","date":"3 WED","start":"14:00","end":"17:00","room":"LX12/1","instructor":"Ekapong Jungcharoensukying; Watanyoo Suksa-ngiam","students":"ID68","type":"Compulsory","remarks":""},{"no":37,"yr":"2","code":"INT185","name":"Basic Data Visualization","section":"1","week":"11–15","date":"3 WED","start":"13:30","end":"17:30","room":"LX11/3-4","instructor":"Suree Funilkul","students":"ID68","type":"Compulsory","remarks":""},{"no":38,"yr":"2","code":"INT185","name":"Basic Data Visualization","section":"2","week":"11–15","date":"4 THU","start":"13:30","end":"17:30","room":"LX10/3-4","instructor":"Suree Funilkul","students":"ID68","type":"Compulsory","remarks":""},{"no":39,"yr":"2","code":"INT220","name":"UX Design","section":"1","week":"1–15","date":"1 MON","start":"13:30","end":"17:00","room":"LX11/1","instructor":"Kittiphan Puapholthep","students":"ID67,ID68","type":"Elective","remarks":""},{"no":40,"yr":"2","code":"INT241","name":"Data Structures and Algorithms","section":"1","week":"1–15","date":"2 TUE","start":"14:00","end":"17:30","room":"LX10/3-4-5","instructor":"Panissara Thanapol; Worarat Krathu","students":"ID67,ID68","type":"Elective","remarks":""},{"no":41,"yr":"2","code":"INT241","name":"Data Structures and Algorithms","section":"2","week":"1–15","date":"2 TUE","start":"14:00","end":"17:30","room":"LX10/3-4-5","instructor":"Panissara Thanapol; Worarat Krathu","students":"ID67,ID68","type":"Elective","remarks":""},{"no":42,"yr":"2","code":"INT242","name":"Java Programming","section":"1","week":"1–15","date":"5 FRI","start":"13:30","end":"17:30","room":"LX11/5","instructor":"Pichet Limvachiranan","students":"ID67,ID68","type":"Elective","remarks":""},{"no":43,"yr":"2","code":"INT243","name":"Python Programming","section":"1","week":"1–15","date":"5 FRI","start":"13:30","end":"17:30","room":"LX11/3-4","instructor":"Chaitawat Sa-Ngamuang","students":"ID67,ID68","type":"Elective","remarks":""},{"no":44,"yr":"2","code":"INT250","name":"CSS Framework","section":"1","week":"1–15","date":"2 TUE","start":"09:00","end":"12:30","room":"LX10/5","instructor":"Thanatat Wongabut","students":"ID67,ID68","type":"Elective","remarks":""},{"no":45,"yr":"2","code":"INT270","name":"Mathematics for Artificial Intelligence","section":"1","week":"1–15","date":"1 MON","start":"13:30","end":"16:30","room":"LX12/2","instructor":"Chaitawat Sa-Ngamuang","students":"ID67,ID68","type":"Elective","remarks":""},{"no":46,"yr":"2","code":"INT282","name":"Statistics for Data Science","section":"1","week":"9–15","date":"1 MON","start":"09:30","end":"12:30","room":"LX11/1-2","instructor":"Sukumarn Sankeawthong","students":"ID67,ID68","type":"Elective","remarks":""},{"no":47,"yr":"2","code":"INT290","name":"Advanced SQL","section":"1","week":"1–5","date":"2 TUE","start":"09:00","end":"13:00","room":"LX11/3","instructor":"Sunisa Sathapornvajana","students":"ID67,ID68","type":"Elective","remarks":""},{"no":48,"yr":"2","code":"INT291","name":"Physical Database Concepts and Design","section":"1","week":"6–10","date":"2 TUE","start":"09:00","end":"13:00","room":"LX11/3","instructor":"Sunisa Sathapornvajana","students":"ID67,ID68","type":"Elective","remarks":""},{"no":49,"yr":"2","code":"INT292","name":"Query Processing Concepts","section":"1","week":"11–15","date":"2 TUE","start":"09:00","end":"13:00","room":"LX11/3","instructor":"Sunisa Sathapornvajana","students":"ID67,ID68","type":"Elective","remarks":""},{"no":50,"yr":"2","code":"INT403","name":"Business Financial Analytics","section":"1","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"LX12/1","instructor":"Bunthit Watanapa","students":"ID67,ID68","type":"Elective","remarks":""},{"no":51,"yr":"2","code":"GEN231","name":"Miracle of Thinking","section":"19–25","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"ONLINE","instructor":"","students":"ID68","type":"Compulsory","remarks":""},{"no":52,"yr":"2","code":"LNG304","name":"Meetings and Discussions","section":"5","week":"1–15","date":"3 WED","start":"08:30","end":"09:30","room":"CB1405","instructor":"","students":"ID68","type":"Compulsory","remarks":""},{"no":53,"yr":"2","code":"LNG304","name":"Meetings and Discussions","section":"6","week":"1–15","date":"3 WED","start":"08:30","end":"09:30","room":"","instructor":"","students":"ID68","type":"Compulsory","remarks":""},{"no":54,"yr":"2","code":"LNG304","name":"Meetings and Discussions","section":"7","week":"1–15","date":"3 WED","start":"08:30","end":"09:30","room":"CB2402","instructor":"","students":"ID68","type":"Compulsory","remarks":""},{"no":55,"yr":"2","code":"LNG304","name":"Meetings and Discussions","section":"8","week":"1–15","date":"3 WED","start":"08:30","end":"09:30","room":"CB2407","instructor":"","students":"ID68","type":"Compulsory","remarks":""},{"no":56,"yr":"3","code":"INT116","name":"Legal and Ethical Issues in Information Technology","section":"1","week":"11–15","date":"1 MON","start":"09:00","end":"12:00","room":"ONLINE","instructor":"Yuthana Sivaraks","students":"ID67","type":"Compulsory","remarks":""},{"no":57,"yr":"3","code":"INT146","name":"Software Testing","section":"1","week":"1–5","date":"1 MON","start":"09:00","end":"12:00","room":"LX12/1","instructor":"Siam Yamsaengsung","students":"ID67","type":"Compulsory","remarks":""},{"no":58,"yr":"3","code":"INT146","name":"Software Testing","section":"2","week":"1–5","date":"1 MON","start":"13:30","end":"16:30","room":"LX12/1","instructor":"Siam Yamsaengsung","students":"ID67","type":"Compulsory","remarks":""},{"no":59,"yr":"3","code":"INT189","name":"Data Governance","section":"1","week":"6–10","date":"1 MON","start":"09:00","end":"12:00","room":"LX12/1-2","instructor":"Sotarat Thammaboosadee","students":"ID67","type":"Compulsory","remarks":""},{"no":60,"yr":"3","code":"INT222","name":"UX/UI Measurement and Analysis","section":"1","week":"1–15","date":"5 FRI","start":"09:00","end":"12:30","room":"LX10/5","instructor":"Unhawa Ninrutsirikun","students":"ID67","type":"Elective","remarks":""},{"no":61,"yr":"3","code":"INT240","name":"Advanced Programming Concepts","section":"1","week":"1–15","date":"2 TUE","start":"13:30","end":"17:00","room":"LX11/1-2","instructor":"Pichet Limvachiranan","students":"ID67","type":"Elective","remarks":""},{"no":62,"yr":"3","code":"INT285","name":"Advanced Data Visualization","section":"1","week":"1–10","date":"3 WED","start":"13:30","end":"17:30","room":"LX10/3","instructor":"Suree Funilkul","students":"ID67","type":"Elective","remarks":""},{"no":63,"yr":"3","code":"INT296","name":"Big Data Architecture","section":"1","week":"1–10","date":"5 FRI","start":"09:30","end":"12:30","room":"LX11/3","instructor":"Sukumarn Sankeawthong","students":"ID67","type":"Elective","remarks":""},{"no":64,"yr":"3","code":"INT297","name":"NoSQL Database","section":"1","week":"1–10","date":"5 FRI","start":"13:30","end":"17:30","room":"LX10/3","instructor":"Sanit Sirisawatvatana","students":"ID67","type":"Elective","remarks":""},{"no":65,"yr":"3","code":"INT473","name":"Advance Artificial Intelligent Machines: Perception, Language, and HCAI","section":"1","week":"1–15","date":"3 WED","start":"13:30","end":"17:00","room":"LX11/1-2","instructor":"Punnarust Silparattanawong","students":"ID67","type":"Elective","remarks":""},{"no":66,"yr":"3","code":"INT403","name":"Artificial Intelligence and Generative AI for Business","section":"1","week":"1–15","date":"2 TUE","start":"09:30","end":"12:30","room":"LX11/1-2","instructor":"Nantapong Keandoungchun","students":"ID67","type":"Elective","remarks":""},{"no":67,"yr":"3","code":"INT403","name":"Decision Support Systems","section":"1","week":"1–15","date":"6 SAT","start":"12:00","end":"15:00","room":"LX11/2","instructor":"Nipon Charoenkitkarn","students":"ID67","type":"Elective","remarks":""},{"no":68,"yr":"3","code":"INT443","name":"Leading AI Coding Agents in Software Development","section":"1","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"LX11/4-5","instructor":"Kittipong Warasup","students":"ID67","type":"Elective","remarks":""},{"no":69,"yr":"3","code":"INT483","name":"Data Mining","section":"1","week":"1–15","date":"7 SUN","start":"08:00","end":"11:00","room":"LX11/4","instructor":"Chakarida Nukoolkit","students":"ID67","type":"Elective","remarks":""},{"no":70,"yr":"3","code":"INT505","name":"Capstone Project I","section":"1","week":"1–15","date":"1 MON","start":"12:00","end":"13:00","room":"LX12/1-2","instructor":"Olarn Rojanapornpun; Sunisa Sathapornvajana","students":"ID67","type":"Compulsory","remarks":"Do not have class every week"},{"no":71,"yr":"3","code":"INT507","name":"Research Project I","section":"1","week":"1–15","date":"1 MON","start":"12:00","end":"13:00","room":"LX12/1-2","instructor":"Olarn Rojanapornpun; Sunisa Sathapornvajana","students":"ID67","type":"Compulsory","remarks":"Do not have class every week"},{"no":72,"yr":"3","code":"DSI112","name":"Digital Service Design","section":"1","week":"1–15","date":"1 MON","start":"09:30","end":"12:30","room":"CB2306","instructor":"Unhawa Ninrutsirikun","students":"ID67","type":"Elective","remarks":""},{"no":73,"yr":"3","code":"DSI113","name":"Knowledge Management","section":"1","week":"1–15","date":"5 FRI","start":"13:30","end":"16:30","room":"CB2312","instructor":"Watanyoo Suksa-ngiam","students":"ID67","type":"Elective","remarks":""},{"no":74,"yr":"3","code":"GEN351","name":"Modern Management and Leadership","section":"9","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":75,"yr":"3","code":"GEN351","name":"Modern Management and Leadership","section":"10","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":76,"yr":"3","code":"GEN351","name":"Modern Management and Leadership","section":"11","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":77,"yr":"3","code":"GEN351","name":"Modern Management and Leadership","section":"12","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":78,"yr":"3","code":"GEN351","name":"Modern Management and Leadership","section":"13","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":79,"yr":"3","code":"LNG320","name":"Content-Based Language Learning","section":"1","week":"1–15","date":"3 WED","start":"09:30","end":"12:30","room":"CB2401","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":80,"yr":"3","code":"LNG320","name":"Content-Based Language Learning","section":"2","week":"1–15","date":"3 WED","start":"09:30","end":"12:30","room":"CB2407","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":81,"yr":"3","code":"LNG320","name":"Content-Based Language Learning","section":"3","week":"1–15","date":"3 WED","start":"09:30","end":"12:30","room":"CB2408","instructor":"","students":"ID67","type":"Compulsory","remarks":""},{"no":82,"yr":"4","code":"INT308","name":"Security II","section":"1","week":"1–15","date":"5 FRI","start":"09:30","end":"12:30","room":"LX12/1","instructor":"Montri Supattatham","students":"ID66","type":"Compulsory","remarks":""},{"no":83,"yr":"4","code":"INT308","name":"Security II","section":"2","week":"1–15","date":"5 FRI","start":"13:30","end":"16:30","room":"LX12/1","instructor":"Montri Supattatham","students":"ID66","type":"Compulsory","remarks":""},{"no":84,"yr":"4","code":"INT322","name":"Information Technology Seminar II","section":"1","week":"1–15","date":"","start":"","end":"","room":"","instructor":"Olarn Rojanapornpun","students":"ID66","type":"Compulsory","remarks":"No class"},{"no":85,"yr":"4","code":"INT362","name":"Research Project II","section":"1","week":"1–15","date":"3 WED","start":"09:30","end":"12:30","room":"ONLINE","instructor":"Sunisa Sathapornvajana","students":"ID66","type":"Compulsory","remarks":"Class time is reserved but not compulsory. Do not have class every week"},{"no":86,"yr":"4","code":"INT366","name":"Information Technology Capstone Project II","section":"1","week":"1–15","date":"3 WED","start":"09:30","end":"12:30","room":"ONLINE","instructor":"Sunisa Sathapornvajana","students":"ID66","type":"Compulsory","remarks":"Class time is reserved but not compulsory. Do not have class every week"},{"no":87,"yr":"4","code":"INT372","name":"Experiential Learning Project II","section":"1","week":"1–15","date":"3 WED","start":"09:30","end":"12:30","room":"ONLINE","instructor":"Sunisa Sathapornvajana","students":"ID66","type":"Compulsory","remarks":"Class time is reserved but not compulsory. Do not have class every week"},{"no":88,"yr":"4","code":"INT510","name":"Leading AI Coding Agents in Software Development","section":"1","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"LX11/4-5","instructor":"Kittipong Warasup","students":"ID66","type":"Elective","remarks":""},{"no":89,"yr":"4","code":"INT511","name":"Full Stack Web Development","section":"1","week":"1–15","date":"7 SUN","start":"08:00","end":"11:00","room":"LX11/2","instructor":"Sanit Sirisawatvatana","students":"ID66","type":"Elective","remarks":""},{"no":90,"yr":"4","code":"INT511","name":"UX Design","section":"1","week":"1–15","date":"1 MON","start":"13:30","end":"17:00","room":"LX11/1","instructor":"Kittiphan Puapholthep","students":"ID66","type":"Elective","remarks":""},{"no":91,"yr":"4","code":"INT520","name":"Artificial Intelligence and Generative AI for Business","section":"1","week":"1–15","date":"2 TUE","start":"09:30","end":"12:30","room":"LX11/1-2","instructor":"Nantapong Keandoungchun","students":"ID66","type":"Elective","remarks":""},{"no":92,"yr":"4","code":"INT520","name":"Data Mining","section":"1","week":"1–15","date":"7 SUN","start":"08:00","end":"11:00","room":"LX11/4","instructor":"Chakarida Nukoolkit","students":"ID66","type":"Elective","remarks":""},{"no":93,"yr":"4","code":"INT540","name":"Business Financial Analytics","section":"1","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"LX12/1","instructor":"Bunthit Watanapa","students":"ID66","type":"Elective","remarks":""},{"no":94,"yr":"4","code":"INT540","name":"Decision Support Systems","section":"1","week":"1–15","date":"6 SAT","start":"12:00","end":"15:00","room":"LX11/2","instructor":"Nipon Charoenkitkarn","students":"ID66","type":"Elective","remarks":""},{"no":95,"yr":"4","code":"GEN241","name":"Beauty of Life","section":"22","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID66","type":"Compulsory","remarks":""},{"no":96,"yr":"4","code":"GEN241","name":"Beauty of Life","section":"23","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID66","type":"Compulsory","remarks":""},{"no":97,"yr":"4","code":"GEN241","name":"Beauty of Life","section":"24","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID66","type":"Compulsory","remarks":""},{"no":98,"yr":"4","code":"GEN241","name":"Beauty of Life","section":"25","week":"1–15","date":"4 THU","start":"09:30","end":"12:30","room":"","instructor":"","students":"ID66","type":"Compulsory","remarks":""},{"no":99,"yr":"4","code":"LNG224","name":"Oral Communication I","section":"3","week":"1–15","date":"2 TUE","start":"13:30","end":"16:30","room":"CB2305","instructor":"Kerry Curtis","students":"ID66","type":"Compulsory","remarks":""},{"no":100,"yr":"4","code":"LNG224","name":"Oral Communication I","section":"4","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"CB2305","instructor":"Kerry Curtis","students":"ID66","type":"Compulsory","remarks":""},{"no":101,"yr":"4","code":"LNG320","name":"Content-Based Language Learning","section":"4","week":"1–15","date":"2 TUE","start":"13:30","end":"16:30","room":"CB2313","instructor":"Patcharaporn Lavangnananda","students":"ID66","type":"Compulsory","remarks":""},{"no":102,"yr":"4","code":"LNG320","name":"Content-Based Language Learning","section":"5","week":"1–15","date":"3 WED","start":"13:30","end":"16:30","room":"CB2313","instructor":"Patcharaporn Lavangnananda","students":"ID66","type":"Compulsory","remarks":""},{"no":103,"yr":"4","code":"LNG320","name":"Content-Based Language Learning","section":"6","week":"1–15","date":"4 THU","start":"13:30","end":"16:30","room":"CB2313","instructor":"Patcharaporn Lavangnananda","students":"ID66","type":"Compulsory","remarks":""},{"no":104,"yr":"","code":"INT20101","name":"Javascript Programming","section":"1","week":"1–10","date":"3 WED","start":"09:00","end":"12:30","room":"LX11/4-5","instructor":"Umaporn Supasitthimethee","students":"2562","type":"Retake","remarks":""},{"no":105,"yr":"","code":"INT222","name":"Integrated Project II","section":"1","week":"1–15","date":"","start":"","end":"","room":"","instructor":"Olarn Rojanapornpun","students":"2562","type":"Retake","remarks":"No class"},{"no":106,"yr":"","code":"INT305","name":"Semi-Structured And Unstructured Data Management","section":"1","week":"1–10","date":"5 FRI","start":"13:30","end":"17:30","room":"LX10/3","instructor":"Sanit Sirisawatvatana","students":"2562","type":"Retake","remarks":""}];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const DEFAULT_STATE = {
+      cohort: 'A',          // 'A' | 'B' | 'AB' | 'OTHER'
+      otherYear: 'ID68',    // 'ID68' | 'ID67' | 'ID66' | '2562' | 'ALL'
+      int133A: 'ALL',       // 'ALL' | '1' | '2'
+      int133B: 'ALL',       // 'ALL' | '3' | '4'
+      lng220: 'ALL',        // 'ALL' | '37' | '38' | '39' | '40' | 'NONE'
+      otherSecMap: {},      // { courseCode: 'ALL' | '1' | ... } for OTHER years
+      includeElectives: true,
+      weekFilter: 'ALL',    // 'ALL' | '1-5' | '6-10' | '11-15' | 'W:<n>'
+      hiddenCourses: [],    // array of course codes hidden by user
+      search: '',
+      view: 'both',         // 'both' | 'grid' | 'table'
+      darkBoard: false
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#s=')) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(window.location.hash.slice(3)))));
+          return { ...DEFAULT_STATE, ...decoded };
+        }
+        const saved = localStorage.getItem('bscit_2569_2_state_v1');
+        if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+      } catch (e) {}
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('bscit_2569_2_state_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // TIME & WEEK HELPERS
+    // =========================================================================
+    const DAYS_META = [
+      { key: '1 MON', th: 'จันทร์', en: 'MON' },
+      { key: '2 TUE', th: 'อังคาร', en: 'TUE' },
+      { key: '3 WED', th: 'พุธ', en: 'WED' },
+      { key: '4 THU', th: 'พฤหัสบดี', en: 'THU' },
+      { key: '5 FRI', th: 'ศุกร์', en: 'FRI' },
+      { key: '6 SAT', th: 'เสาร์', en: 'SAT' },
+      { key: '7 SUN', th: 'อาทิตย์', en: 'SUN' }
+    ];
+
+    function toMinutes(hhmm) {
+      if (!hhmm) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function parseWeekRange(weekStr) {
+      const clean = (weekStr || '').replace(/[–—-]/g, '-').trim();
+      const parts = clean.split('-').map(Number);
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        return [parts[0], parts[1]];
+      }
+      return [1, 15];
+    }
+
+    function matchesWeekFilter(weekStr, filter) {
+      if (filter === 'ALL') return true;
+      const [s, e] = parseWeekRange(weekStr);
+      if (filter.startsWith('W:')) {
+        const w = Number(filter.slice(2));
+        return w >= s && w <= e;
+      }
+      const [fs, fe] = parseWeekRange(filter);
+      return !(e < fs || s > fe);
+    }
+
+    // =========================================================================
+    // DATA PROCESSING FOR A / B / AB / OTHER
+    // =========================================================================
+    function buildEnrichedRows() {
+      return RAW_TIMETABLE.map(r => {
+        let note = r.remarks || '';
+        let roleTag = '';
+        if (r.code === 'INT133') {
+          if (r.room === 'CB2312' && r.students === 'ID69(A)') {
+            roleTag = 'Lecture รวม (Sec 1 & 2)';
+          } else if (r.room === 'LX12/1' && r.students === 'ID69(B)') {
+            roleTag = 'Lecture รวม (Sec 3 & 4)';
+          } else {
+            roleTag = `Lab/ปฏิบัติ เฉพาะ Sec ${r.section}`;
+          }
+        }
+        return { ...r, roleTag, note };
+      });
+    }
+
+    const ENRICHED = buildEnrichedRows();
+
+    function getRowsForID69Class(cls) {
+      // cls: 'A' or 'B'
+      const studentTag = cls === 'A' ? 'ID69(A)' : 'ID69(B)';
+      const int133Choice = cls === 'A' ? state.int133A : state.int133B;
+      const raw = ENRICHED.filter(r => r.students === studentTag || r.students === 'ID69');
+
+      const out = [];
+      let addedSharedLec = false;
+
+      for (const r of raw) {
+        if (r.code === 'LNG220') {
+          if (state.lng220 === 'NONE') continue;
+          if (state.lng220 !== 'ALL' && r.section !== state.lng220) continue;
+          out.push({
+            ...r,
+            displaySec: r.section,
+            classBadge: cls,
+            variant: 'shared',
+            displayNote: r.note || 'ID69 ทุกคนลงเรียน 1 Sec (37/38/39/40)'
+          });
+          continue;
+        }
+
+        if (r.code === 'INT133') {
+          if (int133Choice === 'ALL') {
+            const isSharedLec = r.roleTag.includes('Lecture รวม');
+            if (isSharedLec) {
+              if (addedSharedLec) continue; // deduplicate shared lecture when viewing both sections
+              addedSharedLec = true;
+              out.push({
+                ...r,
+                displaySec: cls === 'A' ? 'Sec 1 & 2' : 'Sec 3 & 4',
+                classBadge: cls,
+                variant: cls === 'A' ? 'variant-a' : 'variant-b',
+                displayNote: r.roleTag
+              });
+            } else {
+              out.push({
+                ...r,
+                displaySec: `Sec ${r.section}`,
+                classBadge: cls,
+                variant: 'variant-lab',
+                displayNote: r.roleTag
+              });
+            }
+          } else {
+            if (r.section !== int133Choice) continue;
+            const isSharedLec = r.roleTag.includes('Lecture รวม');
+            out.push({
+              ...r,
+              displaySec: isSharedLec ? `Sec ${r.section} (Lec)` : `Sec ${r.section} (Lab)`,
+              classBadge: cls,
+              variant: isSharedLec ? (cls === 'A' ? 'variant-a' : 'variant-b') : 'variant-lab',
+              displayNote: r.roleTag
+            });
+          }
+          continue;
+        }
+
+        out.push({
+          ...r,
+          displaySec: `Sec ${r.section}`,
+          classBadge: cls,
+          variant: cls === 'A' ? 'variant-a' : 'variant-b',
+          displayNote: r.note || '-'
+        });
+      }
+
+      // Deduplicate LNG220 when ALL is selected? No, keep separate or combine cleanly?
+      // Actually, showing Sec 37, 38, 39, 40 stacked OR a single combined card when ALL is selected:
+      // Wait: if LNG220 == 'ALL', all 4 sections are Thu 13:30-16:30! In the PDF it shows ONE card "เลือก 1 Sec (37/38/39/40)".
+      // Let's combine LNG220 into one clean card when 'ALL' is chosen in grid mode, while still listing Sec 37-40 clearly!
+      return out;
+    }
+
+    function combineLng220ForGrid(rows) {
+      if (state.lng220 !== 'ALL') return rows;
+      const nonLng = rows.filter(r => r.code !== 'LNG220');
+      const lngs = rows.filter(r => r.code === 'LNG220');
+      if (lngs.length <= 1) return rows;
+      const first = lngs[0];
+      nonLng.push({
+        ...first,
+        displaySec: 'เลือก 1 Sec (37/38/39/40)',
+        room: 'CB1305 / CB1307 / CB1401 / CB1402',
+        displayNote: 'ID69 เลือกเรียน 1 Sec (คลิกเพื่อดูแต่ละห้อง)',
+        _groupedLng: lngs
+      });
+      return nonLng;
+    }
+
+    function getRowsForOtherYear() {
+      const yr = state.otherYear;
+      let list = ENRICHED;
+      if (yr !== 'ALL') {
+        list = list.filter(r => r.students.split(',').includes(yr));
+      }
+      if (!state.includeElectives) {
+        list = list.filter(r => r.type !== 'Elective');
+      }
+      list = list.filter(r => {
+        const chosen = state.otherSecMap[r.code];
+        if (!chosen || chosen === 'ALL') return true;
+        return r.section === chosen;
+      });
+      return list.map(r => {
+        let variant = 'variant-a';
+        if (r.type === 'Elective') variant = 'variant-elective';
+        else if (r.students === 'ID69(B)') variant = 'variant-b';
+        else if (r.students === 'ID69') variant = 'shared';
+        return {
+          ...r,
+          displaySec: `Sec ${r.section}`,
+          classBadge: r.students,
+          variant,
+          displayNote: r.note || r.roleTag || '-'
+        };
+      });
+    }
+
+    function applyCommonFilters(rows) {
+      const q = state.search.trim().toLowerCase();
+      return rows.filter(r => {
+        if (state.hiddenCourses.includes(r.code)) return false;
+        if (!matchesWeekFilter(r.week, state.weekFilter)) return false;
+        if (q) {
+          const hay = `${r.code} ${r.name} ${r.room} ${r.instructor} ${r.section} ${r.students} ${r.remarks}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // LANE PACKING FOR NON-OVERLAPPING HORIZONTAL TIMETABLE
+    // =========================================================================
+    function packDayLanes(dayRows) {
+      const sorted = [...dayRows].sort((a, b) => {
+        const sa = toMinutes(a.start) ?? 0;
+        const sb = toMinutes(b.start) ?? 0;
+        if (sa !== sb) return sa - sb;
+        return (a.code || '').localeCompare(b.code || '');
+      });
+      const lanes = [];
+      for (const item of sorted) {
+        const s = toMinutes(item.start);
+        const e = toMinutes(item.end);
+        let placed = false;
+        for (const lane of lanes) {
+          const conflict = lane.some(existing => {
+            const es = toMinutes(existing.start);
+            const ee = toMinutes(existing.end);
+            return !(e <= es || s >= ee);
+          });
+          if (!conflict) {
+            lane.push(item);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) lanes.push([item]);
+      }
+      return lanes;
+    }
+
+    // =========================================================================
+    // RENDERING: PICKERS PANEL
+    // =========================================================================
+    function renderPickers() {
+      const grid = document.getElementById('pickersGrid');
+      const courseRow = document.getElementById('courseFilterRow');
+      const subtitle = document.getElementById('panelSubtitle');
+
+      if (state.cohort === 'A' || state.cohort === 'B' || state.cohort === 'AB') {
+        subtitle.textContent =
+          state.cohort === 'A'
+            ? 'ห้อง A (ID69 A) — แยกเลือก Sec ของ INT133 และ LNG220 ได้ทันที'
+            : state.cohort === 'B'
+              ? 'ห้อง B (ID69 B) — แยกเลือก Sec ของ INT133 และ LNG220 ได้ทันที'
+              : 'โหมดเปรียบเทียบห้อง A และ ห้อง B — เลือกเซคแยกของแต่ละห้องได้เลย';
+
+        let html = '';
+
+        if (state.cohort === 'A' || state.cohort === 'AB') {
+          html += `
+            <div class="picker-box highlight-a">
+              <div class="picker-head">
+                <div class="picker-label">
+                  <span class="tbl-badge a">ห้อง A</span>
+                  INT133 Computer Networks
+                </div>
+                <span class="picker-hint">เลือก Lab / Sec ของ A</span>
+              </div>
+              <div class="sec-chips">
+                <button class="sec-chip ${state.int133A === 'ALL' ? 'active' : ''}" onclick="setSecA('ALL')">
+                  <span>ดูทั้ง Sec 1 &amp; 2</span>
+                  <span class="sub">Lecture รวม + Lab ทั้ง 2 เซค</span>
+                </button>
+                <button class="sec-chip ${state.int133A === '1' ? 'active' : ''}" onclick="setSecA('1')">
+                  <span>เฉพาะ Sec 1</span>
+                  <span class="sub">พุธ 13:30–17:30 (CB2312 + LX10/1-2)</span>
+                </button>
+                <button class="sec-chip ${state.int133A === '2' ? 'active' : ''}" onclick="setSecA('2')">
+                  <span>เฉพาะ Sec 2</span>
+                  <span class="sub">พุธ Lec + พฤหัส 10:00–12:00 Lab</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (state.cohort === 'B' || state.cohort === 'AB') {
+          html += `
+            <div class="picker-box highlight-b">
+              <div class="picker-head">
+                <div class="picker-label">
+                  <span class="tbl-badge b">ห้อง B</span>
+                  INT133 Computer Networks
+                </div>
+                <span class="picker-hint">เลือก Lab / Sec ของ B</span>
+              </div>
+              <div class="sec-chips">
+                <button class="sec-chip ${state.int133B === 'ALL' ? 'active-black' : ''}" onclick="setSecB('ALL')">
+                  <span>ดูทั้ง Sec 3 &amp; 4</span>
+                  <span class="sub">Lecture รวม + Lab ทั้ง 2 เซค</span>
+                </button>
+                <button class="sec-chip ${state.int133B === '3' ? 'active-black' : ''}" onclick="setSecB('3')">
+                  <span>เฉพาะ Sec 3</span>
+                  <span class="sub">อังคาร 13:30–17:30 (LX12/1 + LX10/1-2)</span>
+                </button>
+                <button class="sec-chip ${state.int133B === '4' ? 'active-black' : ''}" onclick="setSecB('4')">
+                  <span>เฉพาะ Sec 4</span>
+                  <span class="sub">อังคาร Lec + ศุกร์ 10:00–12:00 Lab</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="picker-box">
+            <div class="picker-head">
+              <div class="picker-label">
+                <span class="tbl-badge shared">ID69 ทั้ง A &amp; B</span>
+                LNG220 Academic English
+              </div>
+              <span class="picker-hint">พฤหัส 13:30–16:30</span>
+            </div>
+            <div class="sec-chips">
+              ${[
+                ['ALL', 'ทุก Sec', '37/38/39/40'],
+                ['37', 'Sec 37', 'CB1305'],
+                ['38', 'Sec 38', 'CB1307'],
+                ['39', 'Sec 39', 'CB1401'],
+                ['40', 'Sec 40', 'CB1402'],
+                ['NONE', 'ซ่อนวิชา', 'ไม่แสดง LNG220']
+              ].map(([val, title, sub]) => `
+                <button class="sec-chip ${state.lng220 === val ? 'active' : ''}" onclick="setLng220('${val}')">
+                  <span>${title}</span>
+                  <span class="sub">${sub}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        grid.innerHTML = html;
+
+        // Course toggle chips
+        const codes = ['INT131', 'INT132', 'INT133', 'INT135', 'INT141', 'INT142', 'INT150', 'INT190', 'LNG220'];
+        courseRow.innerHTML = `
+          <span style="font-size:12px; font-weight:800; color:var(--muted); margin-right:4px;">กรองรายวิชา:</span>
+          ${codes.map(c => {
+            const off = state.hiddenCourses.includes(c);
+            return `<button class="course-pill ${off ? 'off' : 'on'}" onclick="toggleCourse('${c}')">${c}</button>`;
+          }).join('')}
+          ${state.hiddenCourses.length ? `<button class="course-pill" onclick="resetHiddenCourses()" style="border-color:var(--orange); color:var(--orange);">↺ แสดงครบทุกวิชา</button>` : ''}
+        `;
+      } else {
+        // OTHER YEARS (ID68, ID67, ID66, 2562, ALL)
+        subtitle.textContent = `กำลังดูข้อมูล ${state.otherYear} — เลือกเซครายวิชาหรือเปิด/ปิดวิชาเลือก (Elective) ได้`;
+        const baseList = getRowsForOtherYearRawList();
+        const multiSecCourses = findMultiSecCourses(baseList);
+
+        let html = `
+          <div class="picker-box highlight-a">
+            <div class="picker-head">
+              <div class="picker-label">ประเภทวิชา (${state.otherYear})</div>
+              <span class="picker-hint">บังคับ / เลือก</span>
+            </div>
+            <div class="sec-chips">
+              <button class="sec-chip ${state.includeElectives ? 'active' : ''}" onclick="setElectives(true)">
+                <span>แสดงวิชาเลือก (Elective)</span>
+                <span class="sub">Compulsory + Elective</span>
+              </button>
+              <button class="sec-chip ${!state.includeElectives ? 'active' : ''}" onclick="setElectives(false)">
+                <span>เฉพาะวิชาบังคับ</span>
+                <span class="sub">ซ่อน Elective</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        for (const [code, secs] of Object.entries(multiSecCourses)) {
+          const cur = state.otherSecMap[code] || 'ALL';
+          html += `
+            <div class="picker-box">
+              <div class="picker-head">
+                <div class="picker-label">${code}</div>
+                <span class="picker-hint">${secs.length} Sections</span>
+              </div>
+              <div class="sec-chips">
+                <button class="sec-chip ${cur === 'ALL' ? 'active' : ''}" onclick="setOtherSec('${code}','ALL')">
+                  <span>ทุก Sec</span>
+                  <span class="sub">${secs.join(', ')}</span>
+                </button>
+                ${secs.map(s => `
+                  <button class="sec-chip ${cur === s ? 'active' : ''}" onclick="setOtherSec('${code}','${s}')">
+                    <span>Sec ${s}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        grid.innerHTML = html;
+        const uniqueCodes = [...new Set(baseList.map(r => r.code))];
+        courseRow.innerHTML = `
+          <span style="font-size:12px; font-weight:800; color:var(--muted); margin-right:4px;">รายวิชา (${uniqueCodes.length}):</span>
+          ${uniqueCodes.map(c => {
+            const off = state.hiddenCourses.includes(c);
+            return `<button class="course-pill ${off ? 'off' : 'on'}" onclick="toggleCourse('${c}')">${c}</button>`;
+          }).join('')}
+          ${state.hiddenCourses.length ? `<button class="course-pill" onclick="resetHiddenCourses()" style="border-color:var(--orange); color:var(--orange);">↺ แสดงครบทุกวิชา</button>` : ''}
+        `;
+      }
+    }
+
+    function getRowsForOtherYearRawList() {
+      const yr = state.otherYear;
+      let list = ENRICHED;
+      if (yr !== 'ALL') list = list.filter(r => r.students.split(',').includes(yr));
+      if (!state.includeElectives) list = list.filter(r => r.type !== 'Elective');
+      return list;
+    }
+
+    function findMultiSecCourses(list) {
+      const map = {};
+      for (const r of list) {
+        if (!map[r.code]) map[r.code] = new Set();
+        map[r.code].add(r.section);
+      }
+      const res = {};
+      for (const [k, set] of Object.entries(map)) {
+        if (set.size > 1) res[k] = [...set];
+      }
+      return res;
+    }
+
+    // =========================================================================
+    // RENDERING: TIMETABLE BOARD(S)
+    // =========================================================================
+    function renderTimetableBoard({ titleHtml, rows, showWeekend }) {
+      // Determine time bounds
+      const scheduled = rows.filter(r => r.date && r.start && r.end);
+      const unscheduled = rows.filter(r => !r.date || !r.start || !r.end);
+
+      let minStart = 8 * 60 + 30; // 08:30 default like PDF
+      let maxEnd = 17 * 60 + 30;  // 17:30 default like PDF
+      for (const r of scheduled) {
+        const s = toMinutes(r.start);
+        const e = toMinutes(r.end);
+        if (s !== null && s < minStart) minStart = Math.floor(s / 30) * 30;
+        if (e !== null && e > maxEnd) maxEnd = Math.ceil(e / 30) * 30;
+      }
+      const totalMins = maxEnd - minStart;
+      const slotCount = Math.round(totalMins / 30);
+
+      // Build time ticks
+      let ticksHtml = '';
+      for (let i = 0; i < slotCount; i++) {
+        const t1 = minStart + i * 30;
+        const t2 = t1 + 30;
+        const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+        ticksHtml += `<div class="tt-slot-tick">${fmt(t1)}</div>`;
+      }
+
+      const activeDays = DAYS_META.filter(d => {
+        if (d.key === '6 SAT' || d.key === '7 SUN') {
+          return showWeekend || scheduled.some(r => r.date === d.key);
+        }
+        return true;
+      });
+
+      let rowsHtml = '';
+      for (const day of activeDays) {
+        const dayItems = scheduled.filter(r => r.date === day.key);
+        const lanes = packDayLanes(dayItems);
+
+        let lanesHtml = '';
+        if (lanes.length === 0) {
+          lanesHtml = `<div class="tt-lane empty-day">ไม่มีคลาสเรียนในช่วงที่เลือก</div>`;
+        } else {
+          for (const lane of lanes) {
+            let bgCols = '';
+            for (let i = 0; i < slotCount; i++) bgCols += '<div class="tt-bg-col"></div>';
+
+            let blocksHtml = '';
+            for (const item of lane) {
+              const s = toMinutes(item.start);
+              const e = toMinutes(item.end);
+              const leftPct = ((s - minStart) / totalMins) * 100;
+              const widthPct = ((e - s) / totalMins) * 100;
+              const payloadIdx = CURRENT_MODAL_ITEMS.push(item) - 1;
+
+              blocksHtml += `
+                <div class="class-block ${item.variant}"
+                     style="left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px);"
+                     onclick="openModal(${payloadIdx})"
+                     title="${item.code} ${item.name} (${item.start}–${item.end})">
+                  <div class="cb-top">
+                    <div class="cb-code-wrap">
+                      <span class="cb-code">${item.code}</span>
+                      <span class="cb-sec-badge">${state.cohort === 'AB' || state.cohort === 'OTHER' ? `${item.classBadge} · ` : ''}${item.displaySec}</span>
+                    </div>
+                    <span class="cb-wk">Wk ${item.week}</span>
+                  </div>
+                  <div class="cb-name">${item.name}</div>
+                  <div class="cb-meta">
+                    <span class="cb-room">${item.room || 'รอประกาศห้อง'}</span>
+                    <span>${item.start}–${item.end}</span>
+                  </div>
+                </div>
+              `;
+            }
+
+            lanesHtml += `
+              <div class="tt-lane">
+                <div class="tt-bg-lines">${bgCols}</div>
+                ${blocksHtml}
+              </div>
+            `;
+          }
+        }
+
+        rowsHtml += `
+          <div class="tt-day-row">
+            <div class="tt-day-cell">
+              <div class="tt-day-th">${day.th}</div>
+              <div class="tt-day-en">${day.en}</div>
+            </div>
+            <div class="tt-lanes-wrap">
+              ${lanesHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      let unscheduledHtml = '';
+      if (unscheduled.length > 0) {
+        unscheduledHtml = `
+          <div class="unscheduled-box">
+            <strong style="color:var(--orange);">รายวิชาที่ไม่มีเวลาเรียน (No class):</strong>
+            ${unscheduled.map(u => `<span class="tbl-badge shared">${u.code} ${u.name} (${u.remarks || 'No class'})</span>`).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <section class="board-card">
+          <div class="board-header">
+            <div class="board-header-title">${titleHtml}</div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--orange);"></span> ห้อง A / Lecture</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#ffffff; border:2px solid var(--orange);"></span> Lab เฉพาะ Sec</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#262630; border:1px solid #fff;"></span> ห้อง B / Elective</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#9a9da9;"></span> ID69 ร่วม (LNG220)</span>
+            </div>
+          </div>
+          <div class="grid-scroll">
+            <div class="tt-grid">
+              <div class="tt-time-header">
+                <div class="tt-corner">วัน / เวลา</div>
+                <div class="tt-slots">${ticksHtml}</div>
+              </div>
+              ${rowsHtml}
+            </div>
+          </div>
+          ${unscheduledHtml}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDER ORCHESTRATOR
+    // =========================================================================
+    let CURRENT_MODAL_ITEMS = [];
+
+    function renderAll() {
+      CURRENT_MODAL_ITEMS = [];
+      renderPickers();
+
+      // Update active buttons
+      document.querySelectorAll('.cohort-btn').forEach(btn => {
+        const c = btn.dataset.cohort;
+        btn.classList.remove('active', 'active-white');
+        if (c === state.cohort) {
+          btn.classList.add(c === 'B' ? 'active-white' : 'active');
+        }
+      });
+
+      document.getElementById('otherYearSelect').style.display = state.cohort === 'OTHER' ? 'inline-block' : 'none';
+      document.getElementById('otherYearSelect').value = state.otherYear;
+
+      document.querySelectorAll('.week-chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.week === state.weekFilter);
+      });
+      document.getElementById('exactWeekSelect').value = state.weekFilter.startsWith('W:') ? state.weekFilter : '';
+
+      document.querySelectorAll('.view-btn').forEach(vb => {
+        vb.classList.toggle('active', vb.dataset.view === state.view);
+      });
+
+      document.body.classList.toggle('dark-board', state.darkBoard);
+      document.getElementById('themeLabel').textContent = state.darkBoard ? 'โหมดตาราง: ดำ-ส้ม-ขาว' : 'โหมดตาราง: ขาว-ดำ-ส้ม';
+
+      const boardsContainer = document.getElementById('boardsContainer');
+      const tableSection = document.getElementById('tableSection');
+
+      boardsContainer.style.display = state.view === 'table' ? 'none' : 'block';
+      tableSection.style.display = state.view === 'grid' ? 'none' : 'block';
+
+      let tableRows = [];
+      let boardsHtml = '';
+
+      if (state.cohort === 'A') {
+        const rawA = applyCommonFilters(getRowsForID69Class('A'));
+        tableRows = rawA;
+        const gridA = combineLng220ForGrid(rawA);
+        boardsHtml = renderTimetableBoard({
+          titleHtml: `<span class="tag-a">ห้อง A · ID69(A)</span> <span>ตารางเรียนภาคการศึกษา 2/2569</span>`,
+          rows: gridA,
+          showWeekend: false
+        });
+      } else if (state.cohort === 'B') {
+        const rawB = applyCommonFilters(getRowsForID69Class('B'));
+        tableRows = rawB;
+        const gridB = combineLng220ForGrid(rawB);
+        boardsHtml = renderTimetableBoard({
+          titleHtml: `<span class="tag-b">ห้อง B · ID69(B)</span> <span>ตารางเรียนภาคการศึกษา 2/2569</span>`,
+          rows: gridB,
+          showWeekend: false
+        });
+      } else if (state.cohort === 'AB') {
+        const rawA = applyCommonFilters(getRowsForID69Class('A'));
+        const rawB = applyCommonFilters(getRowsForID69Class('B'));
+        tableRows = [...rawA, ...rawB];
+        const gridA = combineLng220ForGrid(rawA);
+        const gridB = combineLng220ForGrid(rawB);
+        const lngLabel = state.lng220 === 'ALL' ? 'ทุก Sec' : state.lng220 === 'NONE' ? 'ซ่อน' : 'Sec ' + state.lng220;
+        boardsHtml =
+          renderTimetableBoard({
+            titleHtml: `<span class="tag-a">ห้อง A · ID69(A)</span> <span>INT133: ${state.int133A === 'ALL' ? 'Sec 1 & 2' : 'Sec ' + state.int133A} · LNG220: ${lngLabel}</span>`,
+            rows: gridA,
+            showWeekend: false
+          }) +
+          renderTimetableBoard({
+            titleHtml: `<span class="tag-b">ห้อง B · ID69(B)</span> <span>INT133: ${state.int133B === 'ALL' ? 'Sec 3 & 4' : 'Sec ' + state.int133B} · LNG220: ${lngLabel}</span>`,
+            rows: gridB,
+            showWeekend: false
+          });
+      } else {
+        const otherRows = applyCommonFilters(getRowsForOtherYear());
+        tableRows = otherRows;
+        boardsHtml = renderTimetableBoard({
+          titleHtml: `<span class="tag-a">${state.otherYear}</span> <span>ตารางเรียน BSc.IT 2/2569</span>`,
+          rows: otherRows,
+          showWeekend: false
+        });
+      }
+
+      boardsContainer.innerHTML = boardsHtml;
+      renderStatsAndTable(tableRows);
+      saveState();
+    }
+
+    function renderStatsAndTable(rows) {
+      // Unique courses
+      const uniqueCourses = new Set(rows.map(r => r.code)).size;
+      const totalMinutes = rows.reduce((acc, r) => {
+        const s = toMinutes(r.start);
+        const e = toMinutes(r.end);
+        return s !== null && e !== null ? acc + (e - s) : acc;
+      }, 0);
+      const hrs = (totalMinutes / 60).toFixed(1).replace(/\.0$/, '');
+
+      document.getElementById('statsPills').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-val">${uniqueCourses}</div>
+          <div class="stat-lbl">วิชาที่แสดง</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">${rows.length}</div>
+          <div class="stat-lbl">คาบ / รายการ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">${hrs} ชม.</div>
+          <div class="stat-lbl">ชั่วโมงรวมตามตัวกรอง</div>
+        </div>
+      `;
+
+      // Sort table rows by classBadge, day, start
+      const dayOrder = { '1 MON': 1, '2 TUE': 2, '3 WED': 3, '4 THU': 4, '5 FRI': 5, '6 SAT': 6, '7 SUN': 7 };
+      const sorted = [...rows].sort((a, b) => {
+        if (a.classBadge !== b.classBadge) return String(a.classBadge).localeCompare(String(b.classBadge));
+        const da = dayOrder[a.date] || 99;
+        const db = dayOrder[b.date] || 99;
+        if (da !== db) return da - db;
+        return (toMinutes(a.start) || 0) - (toMinutes(b.start) || 0);
+      });
+
+      document.getElementById('tableCountBadge').textContent = `${sorted.length} รายการ`;
+      const tbody = document.getElementById('courseTableBody');
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:32px; color:var(--muted); font-weight:700;">ไม่พบรายวิชาที่ตรงกับเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(r => {
+        const idx = CURRENT_MODAL_ITEMS.push(r) - 1;
+        const dayObj = DAYS_META.find(d => d.key === r.date);
+        const dayText = dayObj ? `${dayObj.th} (${dayObj.en})` : '-';
+        const clsClass = r.classBadge === 'A' ? 'a' : r.classBadge === 'B' ? 'b' : (r.type === 'Elective' ? 'elective' : 'shared');
+        const clsLabel = r.classBadge === 'A' ? 'ห้อง A' : r.classBadge === 'B' ? 'ห้อง B' : r.classBadge;
+
+        return `
+          <tr onclick="openModal(${idx})">
+            <td><span class="tbl-badge ${clsClass}">${clsLabel}</span></td>
+            <td style="font-weight:700; white-space:nowrap;">${dayText}</td>
+            <td class="mono" style="white-space:nowrap;">${r.start && r.end ? `${r.start}–${r.end}` : '-'}</td>
+            <td><strong style="color:var(--orange-deep);">${r.code}</strong></td>
+            <td style="font-weight:600;">${r.name}</td>
+            <td><strong>${r.displaySec}</strong></td>
+            <td class="mono">${r.week}</td>
+            <td><strong>${r.room || '-'}</strong></td>
+            <td>${r.instructor || '-'}</td>
+            <td style="color:var(--muted); font-size:12px;">${r.displayNote || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MODAL & INTERACTIONS
+    // =========================================================================
+    function openModal(idx) {
+      const item = CURRENT_MODAL_ITEMS[idx];
+      if (!item) return;
+
+      const dayObj = DAYS_META.find(d => d.key === item.date);
+      const dayText = dayObj ? `${dayObj.th} (${dayObj.en})` : 'ไม่ระบุวัน';
+      const [ws, we] = parseWeekRange(item.week);
+
+      document.getElementById('mTag').textContent = `${item.students} · ${item.type} · ${item.displaySec}`;
+      document.getElementById('mTitle').textContent = `${item.code} — ${item.name}`;
+
+      let weekGrid = '<div class="week-bar">';
+      for (let w = 1; w <= 15; w++) {
+        weekGrid += `<div class="wb-cell ${w >= ws && w <= we ? 'on' : ''}">W${w}</div>`;
+      }
+      weekGrid += '</div>';
+
+      let groupedHtml = '';
+      if (item._groupedLng) {
+        groupedHtml = `
+          <div style="margin-top:14px; padding:12px; border-radius:10px; background:var(--surface-alt); border:1px solid var(--border);">
+            <div style="font-size:12px; font-weight:800; margin-bottom:8px;">เลือกดูเฉพาะ Sec ของ LNG220:</div>
+            <div class="sec-chips">
+              ${item._groupedLng.map(g => `
+                <button class="sec-chip" onclick="setLng220('${g.section}'); closeModal();">
+                  <span>Sec ${g.section}</span>
+                  <span class="sub">ห้อง ${g.room}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>วัน &amp; เวลาเรียน</label>
+            <div class="val">${dayText} · <span class="mono">${item.start && item.end ? `${item.start}–${item.end}` : 'No class'}</span></div>
+          </div>
+          <div class="detail-item">
+            <label>ห้องเรียน</label>
+            <div class="val" style="color:var(--orange);">${item.room || 'รอประกาศห้อง (ดูกลุ่มวิชา)'}</div>
+          </div>
+          <div class="detail-item">
+            <label>Section / กลุ่ม</label>
+            <div class="val">${item.displaySec} (${item.students})</div>
+          </div>
+          <div class="detail-item">
+            <label>อาจารย์ผู้สอน</label>
+            <div class="val">${item.instructor || '-'}</div>
+          </div>
+        </div>
+        <div class="detail-item" style="margin-bottom:12px;">
+          <label>ช่วงสัปดาห์ที่เรียน (Weeks ${item.week})</label>
+          ${weekGrid}
+        </div>
+        ${item.displayNote && item.displayNote !== '-' ? `
+          <div class="detail-item">
+            <label>หมายเหตุ</label>
+            <div class="val">${item.displayNote}</div>
+          </div>
+        ` : ''}
+        ${groupedHtml}
+      `;
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    function setSecA(val) { state.int133A = val; renderAll(); }
+    function setSecB(val) { state.int133B = val; renderAll(); }
+    function setLng220(val) { state.lng220 = val; renderAll(); }
+    function setElectives(val) { state.includeElectives = val; renderAll(); }
+    function setOtherSec(code, val) { state.otherSecMap[code] = val; renderAll(); }
+
+    function toggleCourse(code) {
+      if (state.hiddenCourses.includes(code)) {
+        state.hiddenCourses = state.hiddenCourses.filter(c => c !== code);
+      } else {
+        state.hiddenCourses = [...state.hiddenCourses, code];
+      }
+      renderAll();
+    }
+
+    function resetHiddenCourses() {
+      state.hiddenCourses = [];
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // INIT EVENT LISTENERS
+    // =========================================================================
+    (function init() {
+      const exactSelect = document.getElementById('exactWeekSelect');
+      for (let w = 1; w <= 15; w++) {
+        const opt = document.createElement('option');
+        opt.value = `W:${w}`;
+        opt.textContent = `สัปดาห์ที่ ${w}`;
+        exactSelect.appendChild(opt);
+      }
+
+      document.querySelectorAll('.cohort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cohort = btn.dataset.cohort;
+          state.hiddenCourses = [];
+          renderAll();
+        });
+      });
+
+      document.getElementById('otherYearSelect').addEventListener('change', e => {
+        state.otherYear = e.target.value;
+        state.hiddenCourses = [];
+        state.otherSecMap = {};
+        renderAll();
+      });
+
+      document.querySelectorAll('.week-chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          state.weekFilter = ch.dataset.week;
+          renderAll();
+        });
+      });
+
+      exactSelect.addEventListener('change', e => {
+        state.weekFilter = e.target.value || 'ALL';
+        renderAll();
+      });
+
+      document.getElementById('searchInput').value = state.search;
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderAll();
+      });
+
+      document.querySelectorAll('.view-btn').forEach(vb => {
+        vb.addEventListener('click', () => {
+          state.view = vb.dataset.view;
+          renderAll();
+        });
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkBoard = !state.darkBoard;
+        renderAll();
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const url = `${window.location.href.split('#')[0]}#s=${encoded}`;
+        window.history.replaceState(null, '', `#s=${encoded}`);
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('คัดลอกลิงก์ตารางเซคที่เลือกแล้ว!');
+        } catch (e) {
+          showToast('อัปเดต URL สำหรับแชร์เรียบร้อยแล้ว');
+        }
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('detailModal').addEventListener('click', e => {
+        if (e.target.id === 'detailModal') closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
