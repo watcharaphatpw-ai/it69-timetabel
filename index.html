@@ -1228,14 +1228,19 @@
       .search-wrap { width: 100%; }
     }
 
-    @media print {
-      .hero-actions, .control-deck, .section-panel, .view-switch, .toast {
-        display: none !important;
-      }
-      body { background: #ffffff !important; color: #000000 !important; }
-      .board-card, .table-card { box-shadow: none !important; break-inside: avoid; }
-      .tt-grid { min-width: 100% !important; }
-    }
+    @@media (max-width: 768px) {
+  .container { padding: 0 12px; }
+  .hero-inner { padding: 14px 0; gap: 12px; }
+  .brand-mark { width: 42px; height: 42px; font-size: 15px; }
+  .hero-actions, .deck-right, .cohort-tabs, .search-wrap { width: 100%; }
+  .btn, .cohort-btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12px; }
+  .pickers-grid, .detail-grid { grid-template-columns: 1fr; }
+  .section-panel { padding: 14px; }
+  .stat-card { flex: 1; min-width: 96px; padding: 8px 10px; }
+  .grid-scroll, .table-scroll { -webkit-overflow-scrolling: touch; }
+  .week-bar { grid-template-columns: repeat(5, 1fr); }
+  }
+
   </style>
 </head>
 <body>
